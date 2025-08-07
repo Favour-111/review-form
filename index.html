@@ -1203,82 +1203,55 @@
 
     <script>
       const boxes = document.querySelectorAll(".box");
-
-      boxes.forEach((box) => {
-        box.addEventListener("click", () => {
-          // Remove 'selected' class from all boxes
-          boxes.forEach((b) => b.classList.remove("selected"));
-
-          // Add 'selected' to the clicked box
-          box.classList.add("selected");
-
-          // Log the content
-          console.log(box.textContent.trim());
+      boxes.forEach((e) => {
+        e.addEventListener("click", () => {
+          boxes.forEach((e) => e.classList.remove("selected")),
+            e.classList.add("selected"),
+            console.log(e.textContent.trim());
         });
       });
-      let selectedConcern = ""; // Variable to store selected box1 content
-
+      let selectedConcern = "";
       const boxes1 = document.querySelectorAll(".box1");
-
-      boxes1.forEach((box) => {
-        box.addEventListener("click", () => {
-          // Remove 'selected' class from all boxes
-          boxes1.forEach((b) => b.classList.remove("selected1"));
-
-          // Add 'selected' to the clicked box
-          box.classList.add("selected1");
-
-          // Store the selected text
-          selectedConcern = box.textContent.trim();
-
-          console.log("Selected concern:", selectedConcern);
+      boxes1.forEach((e) => {
+        e.addEventListener("click", () => {
+          boxes1.forEach((e) => e.classList.remove("selected1")),
+            e.classList.add("selected1"),
+            (selectedConcern = e.textContent.trim()),
+            console.log("Selected concern:", selectedConcern);
         });
       });
-
       let selectedRating = 0;
-
       const stars = document.querySelectorAll(".form-star .stars");
-      stars.forEach((s) => s.classList.add("unfilled"));
-
-      stars.forEach((star, index) => {
-        star.addEventListener("click", function () {
-          selectedRating = index + 1;
-
-          stars.forEach((s, i) => {
-            s.classList.toggle("filled", i < selectedRating);
-            s.classList.toggle("unfilled", i >= selectedRating);
+      stars.forEach((e) => e.classList.add("unfilled")),
+        stars.forEach((e, n) => {
+          e.addEventListener("click", function () {
+            (selectedRating = n + 1),
+              stars.forEach((e, n) => {
+                e.classList.toggle("filled", n < selectedRating),
+                  e.classList.toggle("unfilled", n >= selectedRating);
+              });
           });
         });
-      });
-      let reviews = [];
-
-      let currentPage = 1;
-      const perPage = 5;
-      const userActions = {};
-
+      let reviews = [],
+        currentPage = 1;
+      const perPage = 5,
+        userActions = {};
       function toggleForm() {
-        const form = document.getElementById("reviewForm");
-        form.style.display = form.style.display === "none" ? "block" : "none";
+        const e = document.getElementById("reviewForm");
+        e.style.display = "none" === e.style.display ? "block" : "none";
       }
-
-      function submitReview(event) {
-        event.preventDefault(); // Prevent form submission
-
-        const loading = document.getElementById("loading");
-        const submitBtn = document.getElementById("submitBtn");
-
-        // Check if the loading element and submit button exist
-        if (loading && submitBtn) {
-          loading.style.display = "block"; // Show loading text
-          submitBtn.textContent = "Loading..."; // Change button text
-          submitBtn.disabled = true; // Optionally disable to prevent double click
-        } else {
-          console.error("Loading element or submit button not found.");
-          return;
-        }
-
-        // Capture the review data
-        const newReview = {
+      function submitReview(e) {
+        e.preventDefault();
+        const n = document.getElementById("loading"),
+          t = document.getElementById("submitBtn");
+        if (!n || !t)
+          return void console.error(
+            "Loading element or submit button not found."
+          );
+        (n.style.display = "block"),
+          (t.textContent = "Loading..."),
+          (t.disabled = !0);
+        const s = {
           name: document.getElementById("name").value,
           email: document.getElementById("email").value,
           rating: selectedRating,
@@ -1292,443 +1265,285 @@
           unlikes: 0,
           created: new Date(),
         };
-
-        // Send the review to the API endpoint
-        fetch("https://review-j8y6.onrender.com/api/reviews", {
+        fetch("https://review3-p597.vercel.app/api/reviews", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newReview),
+          body: JSON.stringify(s),
         })
-          .then((response) => response.json())
-          .then((data) => {
-            console.log("Review submitted successfully:", data);
-            reviews.unshift(data);
-            currentPage = 1;
-            renderReviews();
+          .then((e) => e.json())
+          .then((e) => {
+            console.log("Review submitted successfully:", e),
+              reviews.unshift(e),
+              (currentPage = 1),
+              renderReviews();
           })
-          .catch((error) => {
-            console.error("Error submitting review:", error);
+          .catch((e) => {
+            console.error("Error submitting review:", e);
           })
           .finally(() => {
-            if (loading && submitBtn) {
-              loading.style.display = "none"; // Hide loader
-              submitBtn.textContent = "Submit"; // Restore button text
-              submitBtn.disabled = false; // Enable button again
-            }
-
-            // Reset rating
-            selectedRating = 0;
-            stars.forEach((s) => {
-              s.classList.remove("filled");
-              s.classList.add("unfilled");
-            });
-
-            // Reset selected concern
-            selectedConcern = "";
-            boxes1.forEach((b) => b.classList.remove("selected1"));
-            boxes.forEach((b) => b.classList.remove("selected"));
-
-            // Reset form
-            event.target.reset();
-
-            // Hide the form
-            toggleForm();
+            n &&
+              t &&
+              ((n.style.display = "none"),
+              (t.textContent = "Submit"),
+              (t.disabled = !1)),
+              (selectedRating = 0),
+              stars.forEach((e) => {
+                e.classList.remove("filled"), e.classList.add("unfilled");
+              }),
+              (selectedConcern = ""),
+              boxes1.forEach((e) => e.classList.remove("selected1")),
+              boxes.forEach((e) => e.classList.remove("selected")),
+              e.target.reset(),
+              toggleForm();
           });
       }
-      function like(index) {
-        const review = filteredReviews()[index];
-        const reviewId = review._id;
-        const action = userActions[reviewId];
-
-        if (action === "like") {
-          // Undo like
-          fetch(
-            `https://review-j8y6.onrender.com/api/reviews/${reviewId}/unlike`,
-            {
-              method: "POST",
-            }
-          )
-            .then((res) => res.json())
-            .then((updatedReview) => {
-              reviews[reviews.findIndex((r) => r._id === reviewId)] =
-                updatedReview;
-              delete userActions[reviewId];
-              renderReviews();
+      function like(e) {
+        const n = filteredReviews()[e]._id,
+          t = userActions[n];
+        if ("like" === t)
+          fetch(`https://review3-p597.vercel.app/api/reviews/${n}/unlike`, {
+            method: "POST",
+          })
+            .then((e) => e.json())
+            .then((e) => {
+              (reviews[reviews.findIndex((e) => e._id === n)] = e),
+                delete userActions[n],
+                renderReviews();
             });
-        } else {
-          const undoDislike =
-            action === "dislike"
-              ? fetch(
-                  `https://review-j8y6.onrender.com/api/reviews/${reviewId}/like`,
-                  {
-                    method: "POST",
-                  }
-                )
-              : Promise.resolve();
-
-          undoDislike
-            .then(() => {
-              return fetch(
-                `https://review-j8y6.onrender.com/api/reviews/${reviewId}/like`,
-                {
-                  method: "POST",
-                }
-              );
-            })
-            .then((res) => res.json())
-            .then((updatedReview) => {
-              reviews[reviews.findIndex((r) => r._id === reviewId)] =
-                updatedReview;
-              userActions[reviewId] = "like";
-              renderReviews();
+        else {
+          ("dislike" === t
+            ? fetch(`https://review3-p597.vercel.app/api/reviews/${n}/like`, {
+                method: "POST",
+              })
+            : Promise.resolve()
+          )
+            .then(() =>
+              fetch(`https://review3-p597.vercel.app/api/reviews/${n}/like`, {
+                method: "POST",
+              })
+            )
+            .then((e) => e.json())
+            .then((e) => {
+              (reviews[reviews.findIndex((e) => e._id === n)] = e),
+                (userActions[n] = "like"),
+                renderReviews();
             });
         }
       }
-
-      function unlike(index) {
-        const review = filteredReviews()[index];
-        const reviewId = review._id;
-        const action = userActions[reviewId];
-
-        if (action === "dislike") {
-          // Undo dislike
-          fetch(
-            `https://review-j8y6.onrender.com/api/reviews/${reviewId}/like`,
-            {
-              method: "POST",
-            }
-          )
-            .then((res) => res.json())
-            .then((updatedReview) => {
-              reviews[reviews.findIndex((r) => r._id === reviewId)] =
-                updatedReview;
-              delete userActions[reviewId];
-              renderReviews();
+      function unlike(e) {
+        const n = filteredReviews()[e]._id,
+          t = userActions[n];
+        if ("dislike" === t)
+          fetch(`https://review3-p597.vercel.app/api/reviews/${n}/like`, {
+            method: "POST",
+          })
+            .then((e) => e.json())
+            .then((e) => {
+              (reviews[reviews.findIndex((e) => e._id === n)] = e),
+                delete userActions[n],
+                renderReviews();
             });
-        } else {
-          const undoLike =
-            action === "like"
-              ? fetch(
-                  `https://review-j8y6.onrender.com/api/reviews/${reviewId}/unlike`,
-                  {
-                    method: "POST",
-                  }
-                )
-              : Promise.resolve();
-
-          undoLike
-            .then(() => {
-              return fetch(
-                `https://review-j8y6.onrender.com/api/reviews/${reviewId}/unlike`,
-                {
-                  method: "POST",
-                }
-              );
-            })
-            .then((res) => res.json())
-            .then((updatedReview) => {
-              reviews[reviews.findIndex((r) => r._id === reviewId)] =
-                updatedReview;
-              userActions[reviewId] = "dislike";
-              renderReviews();
+        else {
+          ("like" === t
+            ? fetch(`https://review3-p597.vercel.app/api/reviews/${n}/unlike`, {
+                method: "POST",
+              })
+            : Promise.resolve()
+          )
+            .then(() =>
+              fetch(`https://review3-p597.vercel.app/api/reviews/${n}/unlike`, {
+                method: "POST",
+              })
+            )
+            .then((e) => e.json())
+            .then((e) => {
+              (reviews[reviews.findIndex((e) => e._id === n)] = e),
+                (userActions[n] = "dislike"),
+                renderReviews();
             });
         }
       }
-
       function filteredReviews() {
-        const search =
-          document.getElementById("searchInput")?.value.toLowerCase() || "";
-        const sortBy = document.getElementById("sortSelect")?.value || "";
-        const ageFilter = document.getElementById("ageSelect")?.value || "";
-
-        let filtered = reviews.filter(
-          (r) =>
-            r?.name.toLowerCase().includes(search) ||
-            r?.title.toLowerCase().includes(search) ||
-            r?.experience.toLowerCase().includes(search)
+        const e =
+            document.getElementById("searchInput")?.value.toLowerCase() || "",
+          n = document.getElementById("sortSelect")?.value || "",
+          t = document.getElementById("ageSelect")?.value || "";
+        let s = reviews.filter(
+          (n) =>
+            n?.name.toLowerCase().includes(e) ||
+            n?.title.toLowerCase().includes(e) ||
+            n?.experience.toLowerCase().includes(e)
         );
-
-        if (ageFilter) {
-          const [minAge, maxAge] = ageFilter.includes("+")
-            ? [parseInt(ageFilter), 150]
-            : ageFilter.split("-").map(Number);
-          filtered = filtered.filter((r) => {
-            const ageNum = parseInt(r.age);
-            return ageNum >= minAge && ageNum <= maxAge;
+        if (t) {
+          const [e, n] = t.includes("+")
+            ? [parseInt(t), 150]
+            : t.split("-").map(Number);
+          s = s.filter((t) => {
+            const s = parseInt(t.age);
+            return s >= e && s <= n;
           });
         }
-
-        switch (sortBy) {
+        switch (n) {
           case "recent":
-            filtered.sort((a, b) => new Date(b.created) - new Date(a.created));
+            s.sort((e, n) => new Date(n.created) - new Date(e.created));
             break;
           case "high":
-            filtered.sort((a, b) => b.rating - a.rating);
+            s.sort((e, n) => n.rating - e.rating);
             break;
           case "low":
-            filtered.sort((a, b) => a.rating - b.rating);
+            s.sort((e, n) => e.rating - n.rating);
             break;
           case "helpful":
-            filtered.sort(
-              (a, b) => b.likes - b.unlikes - (a.likes - a.unlikes)
-            );
-            break;
+            s.sort((e, n) => n.likes - n.unlikes - (e.likes - e.unlikes));
         }
-
-        return filtered;
+        return s;
       }
-
       function renderPagination() {
-        const paginationContainer =
-          document.getElementById("paginationNumbers");
-        const totalPages = Math.ceil(filteredReviews().length / perPage);
-
-        paginationContainer.innerHTML = "";
-
-        for (let i = 1; i <= totalPages; i++) {
-          paginationContainer.innerHTML += `
-                <button
-                  onclick="goToPage(${i})"
-                  style="font-weight: ${
-                    i === currentPage ? "bold" : "normal"
-                  }; margin: 0 5px;"
-                >
-                  ${i}
-                </button>
-              `;
-        }
+        const e = document.getElementById("paginationNumbers"),
+          n = Math.ceil(filteredReviews().length / 5);
+        e.innerHTML = "";
+        for (let t = 1; t <= n; t++)
+          e.innerHTML += `\n                <button\n                  onclick="goToPage(${t})"\n                  style="font-weight: ${
+            t === currentPage ? "bold" : "normal"
+          }; margin: 0 5px;"\n                >\n                  ${t}\n                </button>\n              `;
       }
-
-      function goToPage(page) {
-        currentPage = page;
-        renderReviews();
+      function goToPage(e) {
+        (currentPage = e), renderReviews();
       }
-
       function nextPage() {
-        const totalPages = Math.ceil(filteredReviews().length / perPage);
-        if (currentPage < totalPages) {
-          currentPage++;
-          renderReviews();
-        }
+        const e = Math.ceil(filteredReviews().length / 5);
+        currentPage < e && (currentPage++, renderReviews());
       }
-
       function prevPage() {
-        if (currentPage > 1) {
-          currentPage--;
-          renderReviews();
-        }
+        currentPage > 1 && (currentPage--, renderReviews());
       }
       async function fetchReviews() {
-        const loadingText = document.getElementById("loadingText");
-        loadingText.style.display = "block"; // Show loading text
-
-        await fetch("https://review-j8y6.onrender.com/api/reviews")
-          .then((response) => {
-            return response.json();
-          })
-          .then((data) => {
-            reviews = data;
-            renderReviews();
-          })
-          .catch((error) => {
-            console.error("Error fetching reviews:", error);
-          })
-          .finally(() => {
-            loadingText.style.display = "none"; // Hide loading text after done
-          });
-      }
-
-      fetchReviews();
-      let visibleCount = 5; // Initial visible reviews
-      let allReviewsLoaded = false; // Track if all reviews are loaded
-
-      function renderReviews() {
-        const container = document.getElementById("reviewsContainer");
-        const allReviews = filteredReviews();
-        const pageReviews = allReviews.slice(0, visibleCount);
-        container.innerHTML = ""; // Clear the container
-
-        pageReviews.forEach((review, i) => {
-          // Calculate time ago
-          let timeAgo = review?.created;
-          const now = new Date();
-          const createdDate = new Date(timeAgo);
-          const diffInMs = now - createdDate;
-
-          const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
-          const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-          const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-          const diffInWeeks = Math.floor(diffInDays / 7);
-          const diffInMonths = Math.floor(diffInDays / 30);
-          const diffInYears = Math.floor(diffInDays / 365);
-
-          if (diffInMinutes < 1) {
-            timeAgo = "just now";
-          } else if (diffInMinutes < 60) {
-            timeAgo = `${diffInMinutes} minute${
-              diffInMinutes > 1 ? "s" : ""
-            } ago`;
-          } else if (diffInHours < 24) {
-            timeAgo = `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
-          } else if (diffInDays < 7) {
-            timeAgo = `${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
-          } else if (diffInWeeks < 4) {
-            timeAgo = `${diffInWeeks} week${diffInWeeks > 1 ? "s" : ""} ago`;
-          } else if (diffInMonths < 12) {
-            timeAgo = `${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
-          } else {
-            timeAgo = `${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
-          }
-
-          const action = userActions[review._id];
-          container.innerHTML += `
-      <div class="uplines">.</div>
-      <div class="layout-container">
-        <div class="left-sidebar">
-          <div class="sidebar-toggle" id="sidebarToggle-${i}">
-            <div class="sidebar-toggle d-flex align-items-center justify-content-between" id="sidebarToggle-${i}">
-              <div class="review-head">
-                <div class="profile-cont">
-                  <div class="Profile2">${review.name.charAt(0)}</div>
-                </div>
-                <div>
-                  <div class="name2">${review.name}</div>
-                  <div class="d-flex align-items-center">
-                    <div class="verified2">Verified buyer</div>
-                    <div class="checked"><img src="https://static.vecteezy.com/system/resources/thumbnails/047/309/930/small/verified-badge-profile-icon-png.png" width="10px"/></div>
-                  </div>
-                </div>
-              </div>
-              <span id="toggleIcon-${i}"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-          </div>
-          <div class="sidebar-content" id="sidebarContent-${i}">
-            <div class="review-head">
-              <div class="profile-cont">
-                <div class="Profile">${review.name.trim().charAt(0)}</div>
-              </div>
-              <div>
-                <div class="name">${review.name}</div>
-              </div>
-            </div>
-            <div class="side-cont">
-              <div>
-                <img src="https://media.discordapp.net/attachments/1341110641632739422/1362024034421965031/PRODUCT_PAGE_TALLOW_BALM_LUMINENCE_7.png?ex=680234ba&is=6800e33a&hm=493f8892222f1d9de037af7808f100255c4747dc2d2996880563a27e62d9526a&=&format=webp&quality=lossless&width=782&height=782" alt="" />
-              </div>
-              <div>
-                <div class="side-head">Reviewing</div>
-                <div class="side-content">Beef Tallow Balm</div>
-                <div class="side-content2">Rose Gold</div>
-              </div>
-            </div>
-            <div class="foot">
-              <div class="like"><img src="https://icons.iconarchive.com/icons/fa-team/fontawesome/256/FontAwesome-Thumbs-Up-icon.png" alt=""/></div>
-              <div>I recommend this product</div>
-            </div>
-          </div>
-        </div>
-        <div class="comment-body">
-          <div class="star">
-            <div class="stars">
-              ${[...Array(5)]
-                .map(
-                  (_, index) =>
-                    `<span class="stars ${
-                      index < review.rating ? "filled" : "unfilled"
-                    }"><i class="fa-solid fa-star"></i></span>`
-                )
-                .join("")}
-            </div>
-            <div class="Date">${timeAgo}</div>
-          </div>
-          <div class="comment-description">${review.title}</div>
-          <div class="comment-description2">${review.experience}</div>
-          <div class="comment-description3"><span>Skin Problem : </span>${
-            review.concern
-          }</div>
-          <div class="comment-description3"><span>Age : </span>${
-            review.age
-          }</div>
-          <div class="d-flex align-items-center justify-content-between my-3">
-            <div class="verified">Verified by <span>shop</span></div>
-            <div class="share">
-              Was this helpful?
-
-               <div class="review-actions">
-                <span class=" ms-1 like-btn ${
-                  action === "like" ? "liked" : ""
-                }" onclick="like(${i})"><i class="fa-solid fa-thumbs-up"></i></span>
-                <span class="like-count">${review.likes}</span>
-                <span class="unlike-btn ${
-                  action === "dislike" ? "disliked" : ""
-                }" onclick="unlike(${i})"><i class="fa-solid fa-thumbs-down"></i></span>
-                <span class="like-count">${review.unlikes}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-        });
-
-        // Attach toggle logic for sidebar
-        pageReviews.forEach((review, i) => {
-          const toggleBtn = document.getElementById(`sidebarToggle-${i}`);
-          const sidebarContent = document.getElementById(`sidebarContent-${i}`);
-          const toggleIcon = document.getElementById(`toggleIcon-${i}`);
-
-          const arrowDown = '<i class="fa-solid fa-chevron-down"></i>';
-          const arrowUp = '<i class="fa-solid fa-chevron-up"></i>';
-
-          if (toggleBtn && sidebarContent && toggleIcon) {
-            toggleBtn.addEventListener("click", () => {
-              sidebarContent.classList.toggle("active");
-              toggleIcon.innerHTML = sidebarContent.classList.contains("active")
-                ? arrowUp
-                : arrowDown;
+        const e = document.getElementById("loadingText");
+        (e.style.display = "block"),
+          await fetch("https://review3-p597.vercel.app/api/reviews")
+            .then((e) => e.json())
+            .then((e) => {
+              (reviews = e), renderReviews();
+            })
+            .catch((e) => {
+              console.error("Error fetching reviews:", e);
+            })
+            .finally(() => {
+              e.style.display = "none";
             });
-          }
-        });
-
-        // Hide "See More" button if all reviews are shown
-        const seeMoreBtn = document.getElementById("seeMoreBtn");
-        const messageContainer = document.getElementById("messageContainer");
-
-        if (visibleCount >= allReviews.length && !allReviewsLoaded) {
-          seeMoreBtn.style.display = "none"; // Hide the "See More" button
-          if (messageContainer) {
-            messageContainer.style.display = "block"; // Show the message
-          }
-          allReviewsLoaded = true; // Mark that all reviews are loaded
-        } else if (visibleCount < allReviews.length) {
-          seeMoreBtn.style.display = "block"; // Show the "See More" button
-          if (messageContainer) {
-            messageContainer.style.display = "none"; // Hide the message
-          }
-        }
       }
-
+      fetchReviews();
+      let visibleCount = 5,
+        allReviewsLoaded = !1;
+      function renderReviews() {
+        const e = document.getElementById("reviewsContainer"),
+          n = filteredReviews(),
+          t = n.slice(0, visibleCount);
+        (e.innerHTML = ""),
+          t.forEach((n, t) => {
+            let s = n?.created;
+            const i = new Date() - new Date(s),
+              l = Math.floor(i / 6e4),
+              o = Math.floor(i / 36e5),
+              a = Math.floor(i / 864e5),
+              c = Math.floor(a / 7),
+              d = Math.floor(a / 30),
+              r = Math.floor(a / 365);
+            s =
+              l < 1
+                ? "just now"
+                : l < 60
+                ? `${l} minute${l > 1 ? "s" : ""} ago`
+                : o < 24
+                ? `${o} hour${o > 1 ? "s" : ""} ago`
+                : a < 7
+                ? `${a} day${a > 1 ? "s" : ""} ago`
+                : c < 4
+                ? `${c} week${c > 1 ? "s" : ""} ago`
+                : d < 12
+                ? `${d} month${d > 1 ? "s" : ""} ago`
+                : `${r} year${r > 1 ? "s" : ""} ago`;
+            const v = userActions[n._id];
+            e.innerHTML += `\n      <div class="uplines">.</div>\n      <div class="layout-container">\n        <div class="left-sidebar">\n          <div class="sidebar-toggle" id="sidebarToggle-${t}">\n            <div class="sidebar-toggle d-flex align-items-center justify-content-between" id="sidebarToggle-${t}">\n              <div class="review-head">\n                <div class="profile-cont">\n                  <div class="Profile2">${n.name.charAt(
+              0
+            )}</div>\n                </div>\n                <div>\n                  <div class="name2">${
+              n.name
+            }</div>\n                  <div class="d-flex align-items-center">\n                    <div class="verified2">Verified buyer</div>\n                    <div class="checked"><img src="https://static.vecteezy.com/system/resources/thumbnails/047/309/930/small/verified-badge-profile-icon-png.png" width="10px"/></div>\n                  </div>\n                </div>\n              </div>\n              <span id="toggleIcon-${t}"><i class="fa-solid fa-chevron-down"></i></span>\n            </div>\n          </div>\n          <div class="sidebar-content" id="sidebarContent-${t}">\n            <div class="review-head">\n              <div class="profile-cont">\n                <div class="Profile">${n.name
+              .trim()
+              .charAt(
+                0
+              )}</div>\n              </div>\n              <div>\n                <div class="name">${
+              n.name
+            }</div>\n              </div>\n            </div>\n            <div class="side-cont">\n              <div>\n                <img src="https://res.cloudinary.com/dxt708wtx/image/upload/v1749556059/Screenshot_2025-06-09_171431_y9rmqk.png" alt="" />\n              </div>\n              <div>\n                <div class="side-head">Reviewing</div>\n                <div class="side-content">Beef Tallow Balm</div>\n              </div>\n            </div>\n            <div class="foot">\n              <div class="like"><img src="https://icons.iconarchive.com/icons/fa-team/fontawesome/256/FontAwesome-Thumbs-Up-icon.png" alt=""/></div>\n              <div>I recommend this product</div>\n            </div>\n          </div>\n        </div>\n        <div class="comment-body">\n          <div class="star">\n            <div class="stars">\n              ${[
+              ...Array(5),
+            ]
+              .map(
+                (e, t) =>
+                  `<span class="stars ${
+                    t < n.rating ? "filled" : "unfilled"
+                  }"><i class="fa-solid fa-star"></i></span>`
+              )
+              .join(
+                ""
+              )}\n            </div>\n            <div class="Date">${s}</div>\n          </div>\n          <div class="comment-description">${
+              n.title
+            }</div>\n          <div class="comment-description2">${
+              n.experience
+            }</div>\n          <div class="comment-description3"><span>Skin Problem : </span>${
+              n.concern
+            }</div>\n          <div class="comment-description3"><span>Age : </span>${
+              n.age
+            }</div>\n          <div class="d-flex align-items-center justify-content-between my-3">\n            <div class="verified">Verified by <span>shop</span></div>\n            <div class="share">\n              Was this helpful?\n\n               <div class="review-actions">\n                <span class=" ms-1 like-btn ${
+              "like" === v ? "liked" : ""
+            }" onclick="like(${t})"><i class="fa-solid fa-thumbs-up"></i></span>\n                <span class="like-count">${
+              n.likes
+            }</span>\n                <span class="unlike-btn ${
+              "dislike" === v ? "disliked" : ""
+            }" onclick="unlike(${t})"><i class="fa-solid fa-thumbs-down"></i></span>\n                <span class="like-count">${
+              n.unlikes
+            }</span>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    `;
+          }),
+          t.forEach((e, n) => {
+            const t = document.getElementById(`sidebarToggle-${n}`),
+              s = document.getElementById(`sidebarContent-${n}`),
+              i = document.getElementById(`toggleIcon-${n}`);
+            t &&
+              s &&
+              i &&
+              t.addEventListener("click", () => {
+                s.classList.toggle("active"),
+                  (i.innerHTML = s.classList.contains("active")
+                    ? '<i class="fa-solid fa-chevron-up"></i>'
+                    : '<i class="fa-solid fa-chevron-down"></i>');
+              });
+          });
+        const s = document.getElementById("seeMoreBtn"),
+          i = document.getElementById("messageContainer");
+        visibleCount >= n.length && !allReviewsLoaded
+          ? ((s.style.display = "none"),
+            i && (i.style.display = "block"),
+            (allReviewsLoaded = !0))
+          : visibleCount < n.length &&
+            ((s.style.display = "block"), i && (i.style.display = "none"));
+      }
       function seeMore() {
-        visibleCount += 5;
-        renderReviews();
-
-        // If all reviews are loaded, hide the "See More" button and show message
-        if (visibleCount >= filteredReviews().length) {
-          const seeMoreBtn = document.getElementById("seeMoreBtn");
-          seeMoreBtn.style.display = "none"; // Hide the button
-          const messageContainer = document.createElement("div");
-          messageContainer.id = "messageContainer";
-          messageContainer.textContent =
-            "Unable to load more reviews due to high traffic. Please try again later.";
-          messageContainer.style.color = "red";
-          messageContainer.style.fontFamily = '"TWKLausanne", sans-serif';
-          messageContainer.style.fontSize = "10px";
-          messageContainer.style.fontWeight = "100px";
-          messageContainer.style.textAlign = "center";
-          messageContainer.style.marginTop = "20px";
-          document
-            .getElementById("reviewsContainer")
-            .appendChild(messageContainer);
+        if (
+          ((visibleCount += 5),
+          renderReviews(),
+          visibleCount >= filteredReviews().length)
+        ) {
+          document.getElementById("seeMoreBtn").style.display = "none";
+          const e = document.createElement("div");
+          (e.id = "messageContainer"),
+            (e.textContent =
+              "Unable to load more reviews due to high traffic. Please try again later."),
+            (e.style.color = "red"),
+            (e.style.fontFamily = '"TWKLausanne", sans-serif'),
+            (e.style.fontSize = "10px"),
+            (e.style.fontWeight = "100px"),
+            (e.style.textAlign = "center"),
+            (e.style.marginTop = "20px"),
+            document.getElementById("reviewsContainer").appendChild(e);
         }
       }
       renderReviews();
